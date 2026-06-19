@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{% if view_qr %}
+<div class="max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 mt-6 text-center">
+    <div class="bg-red-600 p-4 text-white">
+        <h3 class="font-bold text-lg">KARTU REGISTRASI DONOR</h3>
+        <p class="text-xs text-red-100 font-mono">{{ form.event.nama_event }}</p>
+    </div>
+    <div class="p-6 flex flex-col items-center">
+        <p class="text-sm text-gray-500 mb-2">Tunjukkan QR Code ini ke Petugas Meja Pemeriksaan / Hadiah</p>
+        
+        <img id="qr-img" src="{{ url_for('generate_qr_image', token=form.qr_token.token) }}" alt="QR Token Donor" class="w-56 h-56 border p-2 bg-white shadow-inner rounded-lg">
+        
+        <div class="mt-4 w-full text-left bg-gray-50 p-4 rounded-xl text-xs space-y-1.5 border">
+            <div><span class="text-gray-400">Nama:</span> <strong class="text-gray-800 text-sm">{{ form.user.nama_lengkap }}</strong></div>
+            <div><span class="text-gray-400">ID Sistem:</span> <span class="font-mono text-red-600">{{ form.user.username }}</span></div>
+            <div><span class="text-gray-400">Golongan Darah:</span> <strong class="text-red-600 font-bold">{{ form.golongan_darah }}</strong></div>
+            <div><span class="text-gray-400">Status Alur Saat Ini:</span> <span class="bg-red-100 text-red-800 px-1.5 py-0.5 rounded font-bold">{{ form.current_status }}</span></div>
+        </div>
+
+        <div class="mt-6 flex gap-3 w-full">
+            <button onclick="window.print()" class="flex-1 bg-gray-200 text-gray-800 font-bold py-2 rounded-lg text-sm hover:bg-gray-300">Cetak Kartu</button>
+            <a href="{{ url_for('generate_qr_image', token=form.qr_token.token) }}" download="QR_Donor_{{ form.user.username }}.png" class="flex-1 bg-red-600 text-white font-bold py-2 rounded-lg text-sm hover:bg-red-700 text-center block">Unduh PNG</a>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="max-w-2xl mx-auto bg-white rounded-xl shadow-md p-6 border">
+    <div class="mb-6 border-b pb-4">
+        <h2 class="text-xl font-bold text-gray-800">Formulir Pendaftaran Donor Blood</h2>
+        <p class="text-sm text-red-600 font-semibold">Event: {{ event.nama_event }}</p>
+    </div>
+
+    <form method="POST" id="donorForm">
+        <h3 class="font-bold text-gray-800 mb-3 text-sm uppercase tracking-wide text-red-600">1. Data Fisik & Kontak</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div>
+                <label class="block text-gray-700 text-xs font-bold mb-1">Umur (Tahun)</label>
+                <input type="number" name="umur" required min="17" max="65" class="w-full px-3 py-1.5 border rounded-lg text-sm">
+            </div>
+            <div>
+                <label class="block text-gray-700 text-xs font-bold mb-1">Jenis Kelamin</label>
+                <select name="jenis_kelamin" id="jk" required class="w-full px-3 py-1.5 border rounded-lg text-sm" onchange="toggleHamil(this.value)">
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-gray-700 text-xs font-bold mb-1">Golongan Darah</label>
+                <select name="golongan_darah" required class="w-full px-3 py-1.5 border rounded-lg text-sm">
+                    <option value="A">A</option><option value="B">B</option><option value="AB">AB</option><option value="O">O</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-gray-700 text-xs font-bold mb-1">Nomor WhatsApp / HP</label>
+                <input type="tel" name="nomor_hp" required class="w-full px-3 py-1.5 border rounded-lg text-sm">
+            </div>
+            <div class="sm:col-span-2">
+                <label class="block text-gray-700 text-xs font-bold mb-1">Alamat Domisili (Opsional)</label>
+                <textarea name="alamat" class="w-full px-3 py-1.5 border rounded-lg text-sm" rows="2"></textarea>
+            </div>
+            <div>
+                <label class="block text-gray-700 text-xs font-bold mb-1">Jumlah Donor Darah Sebelumnya</label>
+                <input type="number" name="jumlah_donor_sebelumnya" min="0" default="0" class="w-full px-3 py-1.5 border rounded-lg text-sm">
+            </div>
+        </div>
+
+        <h3 class="font-bold text-gray-800 mb-3 text-sm uppercase tracking-wide text-red-600">2. Kuesioner Kelayakan Medis (Screening)</h3>
+        <div class="space-y-3 bg-gray-50 p-4 rounded-xl text-sm border">
+            {% set questions = [
+                ('sakit', 'Apakah sedang sakit atau merasa tidak fit?'),
+                ('demam', 'Apakah sedang demam dalam 3 hari terakhir?'),
+                ('obat', 'Apakah sedang mengonsumsi obat tertentu (antibiotik/aspirin)?'),
+                ('operasi', 'Apakah pernah menjalani operasi dalam 6 bulan terakhir?'),
+                ('tidur', 'Apakah Anda tidur minimal 5 jam tadi malam?'),
+                ('berat_minimal', 'Apakah berat badan Anda minimal 45 kg?'),
+                ('transfusi', 'Apakah pernah menerima transfusi darah dalam beberapa bulan terakhir?')
+            ] %}
+            
+            {% for key, q in questions %}
+            <div class="flex justify-between items-center bg-white p-2.5 rounded border border-gray-100">
+                <span class="text-gray-700 text-xs sm:text-sm">{{ q }}</span>
+                <div class="flex gap-4">
+                    <label class="inline-flex items-center"><input type="radio" name="{{ key }}" value="Ya" required class="text-red-600 focus:ring-red-500"> <span class="ml-1">Ya</span></label>
+                    <label class="inline-flex items-center"><input type="radio" name="{{ key }}" value="Tidak" required class="text-red-600 focus:ring-red-500"> <span class="ml-1">Tidak</span></label>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div id="preg-box" class="hidden flex justify-between items-center bg-white p-2.5 rounded border border-gray-100">
+                <span class="text-gray-700 text-xs sm:text-sm">Apakah Anda sedang hamil atau menyusui?</span>
+                <div class="flex gap-4">
+                    <label class="inline-flex items-center"><input type="radio" name="hamil" value="Ya" class="text-red-600"> <span class="ml-1">Ya</span></label>
+                    <label class="inline-flex items-center"><input type="radio" name="hamil" value="Tidak" class="text-red-600"> <span class="ml-1">Tidak</span></label>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="w-full mt-6 bg-red-600 text-white font-bold py-3 rounded-xl hover:bg-red-700 shadow transition">Kirim Pendaftaran & Dapatkan QR Code</button>
+    </form>
+</div>
+
+<script>
+function toggleHamil(val) {
+    const box = document.getElementById('preg-box');
+    const rads = document.getElementsByName('hamil');
+    if (val === 'Perempuan') {
+        box.classList.remove('hidden');
+        rads[0].required = true;
+    } else {
+        box.classList.add('hidden');
+        rads[0].required = false;
+    }
+}
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Donor Darah Digital - PMI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+    <nav class="bg-red-600 text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="/" class="flex items-center space-x-2 font-bold text-lg uppercase tracking-wide">
+                <span class="bg-white text-red-600 rounded-full w-8 h-8 flex items-center justify-center font-black">🩸</span>
+                <span>PMI Digital Donor</span>
+            </a>
+            <div class="space-x-2 text-sm">
+                {% if current_user.is_authenticated %}
+                    <span class="hidden md:inline text-red-100">Halo, {{ current_user.nama_lengkap }}</span>
+                    <a href="{{ url_for('logout') }}" class="bg-red-700 hover:bg-red-800 px-3 py-1.5 rounded transition">Keluar</a>
+                {% else %}
+                    <a href="{{ url_for('login_peserta') }}" class="hover:underline">Peserta</a>
+                    <a href="{{ url_for('login_admin') }}" class="bg-red-700 px-3 py-1.5 rounded hover:bg-red-800 transition">Admin</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 min-h-[85vh]">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="mb-4 p-4 rounded bg-{{ 'green' if category=='success' else 'red' }}-100 text-{{ 'green' if category=='success' else 'red' }}-800 border-l-4 border-{{ 'green' if category=='success' else 'red' }}-600 shadow-sm text-sm">
+                        {{ msg }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-gray-800 text-gray-400 text-center py-4 text-xs border-t border-gray-700">
+        &copy; 2026 Palang Merah Indonesia (PMI) Digitalisasi Aplikasi Registrasi Mandiri.
+    </footer>
+</body>
+</html>

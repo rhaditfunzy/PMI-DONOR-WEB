@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white rounded-xl shadow-md p-6 border border-gray-100 mt-10">
+    <div class="text-center mb-6">
+        <h2 class="text-2xl font-bold text-red-600">Portal Petugas Admin</h2>
+        <p class="text-gray-500 text-sm">Gunakan Kredensial Username Internal PMI</p>
+    </div>
+    <form method="POST">
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-semibold mb-2">Username Admin</label>
+            <input type="text" name="username" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+        </div>
+        <div class="mb-6">
+            <label class="block text-gray-700 text-sm font-semibold mb-2">Password</label>
+            <input type="password" name="password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+        </div>
+        <button type="submit" class="w-full bg-gray-800 text-white font-bold py-2.5 rounded-lg hover:bg-gray-900 transition">Otentikasi Admin</button>
+    </form>
+</div>
+{% endblock %}

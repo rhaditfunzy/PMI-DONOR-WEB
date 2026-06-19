@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div>
+        <h2 class="text-2xl font-bold text-gray-800">Admin Command Center</h2>
+        <p class="text-xs text-gray-500">Sistem Registrasi & Alur Validasi Donor Darah</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        <a href="{{ url_for('admin_scan_input') }}" class="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow hover:bg-red-700 transition">🔴 PINDAI / SCAN QR CODE</a>
+        <a href="{{ url_for('admin_events') }}" class="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-900 transition">Kelola Event</a>
+        <a href="{{ url_for('admin_users') }}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-300 transition">Cari Peserta</a>
+    </div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white p-4 rounded-xl border shadow-sm"><span class="text-xs font-bold text-gray-400 uppercase">Total Peserta</span><span class="block text-2xl font-black text-gray-800">{{ total_peserta }}</span></div>
+    <div class="bg-white p-4 rounded-xl border shadow-sm"><span class="text-xs font-bold text-gray-400 uppercase">Total Event</span><span class="block text-2xl font-black text-gray-800">{{ total_event }}</span></div>
+    <div class="bg-white p-4 rounded-xl border shadow-sm"><span class="text-xs font-bold text-gray-400 uppercase">Total Pendaftar</span><span class="block text-2xl font-black text-gray-800">{{ total_pendaftar }}</span></div>
+    <div class="bg-green-50 p-4 rounded-xl border border-green-200 shadow-sm"><span class="text-xs font-bold text-green-600 uppercase">Hadiah Diambil</span><span class="block text-2xl font-black text-green-700">{{ stats['Hadiah Sudah Diambil'] }}</span></div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white p-6 rounded-xl border shadow-sm md:col-span-1">
+        <h3 class="font-bold text-gray-800 mb-4 text-sm uppercase tracking-wider">Metrik Status Alur (FSM)</h3>
+        <div class="space-y-3 text-xs">
+            {% for state, count in stats.items() %}
+            <div>
+                <div class="flex justify-between font-semibold text-gray-600 mb-1">
+                    <span>{{ state }}</span><span>{{ count }}</span>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-2">
+                    {% set pct = (count / (total_pendaftar if total_pendaftar > 0 else 1) * 100) | int %}
+                    <div class="bg-red-600 h-2 rounded-full" style="width: {{ pct }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl border shadow-sm md:col-span-2">
+        <h3 class="font-bold text-gray-800 mb-2 text-sm uppercase tracking-wider">Ekspor Data Laporan</h3>
+        <p class="text-xs text-gray-500 mb-4">Unduh data rekapitulasi ke format spreadsheet terstruktur untuk analisis instan.</p>
+        <div class="flex flex-wrap gap-4">
+            <a href="{{ url_for('export_data', fmt='excel') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-5 rounded-lg text-sm transition flex items-center space-x-2">
+                <span>📊 Ekspor Berkas Excel (.xlsx)</span>
+            </a>
+            <a href="{{ url_for('export_data', fmt='csv') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-5 rounded-lg text-sm transition flex items-center space-x-2">
+                <span>📄 Ekspor Berkas CSV</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

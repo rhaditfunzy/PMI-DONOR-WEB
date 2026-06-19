@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+        <h3 class="text-lg font-bold text-gray-800 mb-2">{{ current_user.nama_lengkap }}</h3>
+        <p class="text-sm text-gray-500 mb-4">ID Sistem: <span class="font-mono bg-gray-100 px-1 rounded text-red-600">{{ current_user.username }}</span></p>
+        <div class="bg-red-50 p-4 rounded-lg text-center">
+            <span class="block text-3xl font-extrabold text-red-600">{{ total_donor }}</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-600">Total Donor Berhasil</span>
+        </div>
+    </div>
+
+    <div class="md:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+        <h3 class="text-lg font-bold text-gray-800 mb-4">Event Donor Darah Tersedia</h3>
+        {% if events %}
+            <div class="space-y-4">
+                {% for e in events %}
+                <div class="p-4 border border-gray-100 bg-gray-50 rounded-lg flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                    <div>
+                        <h4 class="font-bold text-gray-800 text-base">{{ e.nama_event }}</h4>
+                        <p class="text-xs text-gray-600">📍 {{ e.lokasi }} | 📅 {{ e.tanggal.strftime('%d %B %Y') }}</p>
+                        <p class="text-sm text-gray-500 mt-1 italic">{{ e.deskripsi }}</p>
+                    </div>
+                    <a href="{{ url_for('form_donor', event_id=e.id) }}" class="bg-red-600 text-white font-semibold px-4 py-2 text-center rounded-lg text-sm hover:bg-red-700 transition">Daftar Event</a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-sm text-gray-500 italic">Saat ini tidak ada event donor darah terdekat.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mt-8 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+    <h3 class="text-lg font-bold text-gray-800 mb-4">Riwayat Aktivitas & Pendaftaran Donor</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                <tr>
+                    <th class="px-4 py-3">Tanggal Daftar</th>
+                    <th class="px-4 py-3">Nama Event</th>
+                    <th class="px-4 py-3">Golongan Darah</th>
+                    <th class="px-4 py-3">Status FSM</th>
+                    <th class="px-4 py-3 text-center">Aksi QR Code</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for f in forms %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3">{{ f.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td class="px-4 py-3 font-medium text-gray-900">{{ f.event.nama_event }}</td>
+                    <td class="px-4 py-3"><span class="bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded">{{ f.golongan_darah }}</span></td>
+                    <td class="px-4 py-3">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold 
+                            {% if f.current_status == 'Menunggu Pemeriksaan' %} bg-yellow-100 text-yellow-800
+                            {% elif f.current_status in ['Lolos Donor','Sedang Donor'] %} bg-blue-100 text-blue-800
+                            {% elif f.current_status == 'Tidak Lolos' %} bg-gray-200 text-gray-800
+                            {% else %} bg-green-100 text-green-800 {% endif %}">
+                            {{ f.current_status }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        <a href="{{ url_for('view_qr', form_id=f.id) }}" class="text-red-600 hover:text-red-900 font-semibold underline">Lihat QR</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
