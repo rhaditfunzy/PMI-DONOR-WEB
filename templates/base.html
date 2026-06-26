@@ -3,44 +3,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Donor Darah Digital - PMI</title>
+    <title>Admin Command Center - PMI Digital Donor</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; }
+    </style>
 </head>
-<body class="bg-gray-50 font-sans antialiased">
-    <nav class="bg-red-600 text-white shadow-md">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-            <a href="/" class="flex items-center space-x-2 font-bold text-lg uppercase tracking-wide">
-                <span class="bg-white text-red-600 rounded-full w-8 h-8 flex items-center justify-center font-black">🩸</span>
-                <span>PMI Digital Donor</span>
-            </a>
-            <div class="space-x-2 text-sm">
-                {% if current_user.is_authenticated %}
-                    <span class="hidden md:inline text-red-100">Halo, {{ current_user.nama_lengkap }}</span>
-                    <a href="{{ url_for('logout') }}" class="bg-red-700 hover:bg-red-800 px-3 py-1.5 rounded transition">Keluar</a>
-                {% else %}
-                    <a href="{{ url_for('login_peserta') }}" class="hover:underline">Peserta</a>
-                    <a href="{{ url_for('login_admin') }}" class="bg-red-700 px-3 py-1.5 rounded hover:bg-red-800 transition">Admin</a>
-                {% endif %}
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+    <header class="w-full bg-[#DE2121] text-white px-4 md:px-6 py-2.5 flex items-center justify-between shadow-md z-30 sticky top-0">
+        <div class="flex items-center space-x-2 md:space-x-3 min-w-0">
+            <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-red-700 text-lg flex-shrink-0">☰</button>
+
+            <div class="flex items-center space-x-2.5 min-w-0">
+                <div class="bg-white rounded-lg shadow-sm flex items-center justify-center w-10 h-10 md:w-12 md:h-12 flex-shrink-0 p-1 overflow-hidden">
+                    <img src="https://i.ibb.co.com/k6X442zp/image.png" alt="Logo PMI" class="w-full h-full object-contain">
+                </div>
+                <span class="font-black text-xs md:text-sm lg:text-base tracking-wider uppercase truncate">PMI DIGITAL DONOR</span>
             </div>
         </div>
-    </nav>
 
-    <main class="max-w-6xl mx-auto px-4 py-6 min-h-[85vh]">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, msg in messages %}
-                    <div class="mb-4 p-4 rounded bg-{{ 'green' if category=='success' else 'red' }}-100 text-{{ 'green' if category=='success' else 'red' }}-800 border-l-4 border-{{ 'green' if category=='success' else 'red' }}-600 shadow-sm text-sm">
-                        {{ msg }}
-                    </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+        <div class="flex items-center space-x-2 md:space-x-4 flex-shrink-0">
+            <div class="hidden lg:flex items-center space-x-2 text-right">
+                <div class="leading-none">
+                    <span class="block text-[11px] text-red-100 font-medium">Halo, Admin PMI Batola</span>
+                </div>
+            </div>
+            <div class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-white/20 flex items-center justify-center text-xs md:text-sm border border-white/40 font-bold">
+                👤
+            </div>
+            <div class="relative p-1 hover:bg-red-700 rounded-lg transition-all cursor-pointer">
+                <span class="text-sm md:text-base">🔔</span>
+                <span class="absolute top-0 right-0 w-3.5 h-3.5 bg-gray-900 text-white text-[8px] font-bold rounded-full flex items-center justify-center border border-[#DE2121]">3</span>
+            </div>
 
-        {% block content %}{% endblock %}
-    </main>
+            <a href="/logout" class="bg-white text-[#DE2121] hover:bg-red-50 font-bold px-2.5 py-1 md:px-4 md:py-1.5 rounded-lg text-[11px] md:text-xs transition-all shadow-sm">
+                Keluar
+            </a>
+        </div>
+    </header>
 
-    <footer class="bg-gray-800 text-gray-400 text-center py-4 text-xs border-t border-gray-700">
-        &copy; 2026 Palang Merah Indonesia (PMI) Digitalisasi Aplikasi Registrasi Mandiri.
-    </footer>
+    <div class="flex flex-1 relative w-full items-stretch">
+
+        <aside id="sidebarMenu" class="fixed inset-y-0 left-0 w-64 bg-white border-r border-gray-100 p-5 flex flex-col justify-between z-40 transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-[68px] lg:h-[calc(100vh-68px)] transition-transform duration-300 ease-in-out shadow-xl lg:shadow-none">
+            <div class="flex flex-col space-y-6">
+                <div class="flex lg:hidden items-center justify-between border-b border-gray-100 pb-3">
+                    <span class="font-bold text-gray-800 text-sm">Navigasi Admin</span>
+                    <button onclick="toggleSidebar()" class="text-gray-400 hover:text-red-600 font-bold text-lg">✕</button>
+                </div>
+
+                <div>
+                    <nav class="flex flex-col space-y-1">
+                        <a href="/admin/dashboard" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-xs font-bold bg-red-50 text-[#DE2121] transition-all">
+                            <span class="text-sm">📊</span> <span>Dashboard</span>
+                        </a>
+                        <a href="/admin/events" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-50 hover:text-gray-900 transition-all">
+                            <span class="text-sm">📅</span> <span>Kelola Event PMI</span>
+                        </a>
+                        <a href="/admin/users" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-50 hover:text-gray-900 transition-all">
+                            <span class="text-sm">👥</span> <span>Log & Cari Peserta</span>
+                        </a>
+                        <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-xs font-bold text-gray-400 hover:bg-gray-50 hover:text-gray-900 transition-all">
+                            <span class="text-sm">🛡️</span> <span>Status Alur FSM</span>
+                        </a>
+                        <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-xs font-bold text-gray-400 hover:bg-gray-50 hover:text-gray-900 transition-all">
+                            <span class="text-sm">⚙️</span> <span>Pengaturan Sistem</span>
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="bg-red-50/60 p-4 rounded-2xl border border-red-100 flex flex-col items-center text-center mt-6">
+                <div class="mb-3 flex items-center justify-center w-16 h-16 aspect-square overflow-hidden bg-white rounded-xl shadow-sm p-1">
+                    <img src="https://i.ibb.co.com/k6X442zp/image.png" alt="Logo PMI" class="w-full h-full object-contain">
+                </div>
+                <h5 class="text-xs font-bold text-gray-800">Setetes Darah Anda</h5>
+                <p class="text-[10px] text-gray-400 font-medium mt-0.5">Sangat Berarti Untuk Mereka</p>
+                <div class="mt-2.5 w-full bg-[#DE2121] text-white text-[10px] font-bold py-1.5 rounded-lg cursor-pointer hover:bg-red-700 transition-all">Ayo Donor</div>
+            </div>
+        </aside>
+
+        <div id="sidebarOverlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/40 z-30 lg:hidden transition-opacity"></div>
+
+        <main class="flex-1 p-4 md:p-8 overflow-y-auto w-full min-w-0">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebarMenu');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+    </script>
 </body>
 </html>

@@ -2,10 +2,16 @@
 {% block content %}
 <div class="max-w-2xl mx-auto bg-white p-6 rounded-xl border shadow-sm">
     <h2 class="text-xl font-bold text-gray-800 mb-2">Validasi Jalur QR Code</h2>
-    <p class="text-xs text-gray-500 mb-4">Masukkan kode token UUID hasil pindaian kamera pendonor untuk memuat rekam alur donor.</p>
+    <p class="text-xs text-gray-500 mb-4">Pindai QR Code pendonor menggunakan kamera di bawah atau masukkan kode token UUID secara manual.</p>
+
+    {% if not form %}
+    <div class="max-w-md mx-auto my-4 p-4 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+        <div id="qr-reader" class="w-full overflow-hidden rounded-lg"></div>
+    </div>
+    {% endif %}
 
     <form method="POST" class="flex gap-2 border-b pb-6 mb-6">
-        <input type="text" name="token" required value="{{ token if token else '' }}" placeholder="Masukkan UUID Token atau Tempel URL Hasil Scan..." class="font-mono w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+        <input type="text" id="token-input" name="token" required value="{{ token if token else '' }}" placeholder="Masukkan UUID Token atau Tempel URL Hasil Scan..." class="font-mono w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
         <button type="submit" class="bg-red-600 text-white font-bold px-6 py-2 rounded-lg text-sm hover:bg-red-700 transition">Proses</button>
     </form>
 
@@ -60,31 +66,19 @@
                 <button type="submit" name="action" value="Tidak Lolos" class="flex-1 bg-gray-500 text-white font-bold py-2 rounded text-sm hover:bg-gray-600">TIDAK LOLOS</button>
             </div>
         </div>
-        
+
         {% elif form.current_status == 'Lolos Donor' %}
-        <div class="text-center p-4 bg-blue-50 border border-blue-200 rounded-xl">
-            <p class="text-sm text-blue-800 mb-3 font-medium">Pendonor lolos seleksi klinis. Silakan arahkan ke ranjang pengambilan darah.</p>
-            <button type="submit" name="action" value="Sedang Donor" class="bg-blue-600 text-white font-bold px-6 py-2 rounded text-sm hover:bg-blue-700 w-full sm:w-auto">MULAI AMBIL DARAH (SEDANG DONOR)</button>
-        </div>
-
-        {% elif form.current_status == 'Sedang Donor' %}
-        <div class="text-center p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
-            <p class="text-sm text-yellow-800 mb-3 font-medium">Proses pengambilan kantong darah sedang berlangsung.</p>
-            <button type="submit" name="action" value="Sudah Donor" class="bg-green-600 text-white font-bold px-6 py-2 rounded text-sm hover:bg-green-700 w-full sm:w-auto">SELESAI DONOR (SUDAH DONOR)</button>
-        </div>
-
-        {% elif form.current_status == 'Sudah Donor' %}
-        <div class="text-center p-6 bg-emerald-50 border-2 border-emerald-400 rounded-xl animate-pulse">
-            <p class="text-base font-bold text-emerald-800 mb-1">🎁 PENDONOR BERHAK MENERIMA HADIAH / SOUVENIR</p>
-            <p class="text-xs text-emerald-600 mb-4">Tekan tombol di bawah untuk memvalidasi pengambilan bingkisan.</p>
-            <button type="submit" name="action" value="Hadiah Sudah Diambil" class="bg-emerald-600 text-white font-black px-8 py-3 rounded-xl text-base hover:bg-emerald-700 w-full shadow-md tracking-wider">BAGIKAN HADIAH</button>
+        <div class="text-center p-6 bg-emerald-50 border-2 border-emerald-400 rounded-xl">
+            <p class="text-base font-bold text-emerald-800 mb-1">🎁 PENDONOR LOLOS & BERHAK MENERIMA HADIAH</p>
+            <p class="text-xs text-emerald-600 mb-4">Tekan tombol di bawah untuk memvalidasi penyerahan bingkisan souvenir.</p>
+            <button type="submit" name="action" value="Hadiah Sudah Diambil" class="bg-emerald-600 text-white font-black px-8 py-3 rounded-xl text-base hover:bg-emerald-700 w-full shadow-md tracking-wider">SELESAI AMBIL HADIAH</button>
         </div>
 
         {% elif form.current_status == 'Hadiah Sudah Diambil' %}
         <div class="bg-gray-100 p-4 rounded-xl text-center text-gray-500 font-semibold border text-sm">
             ❌ Hadiah sudah diserahkan sebelumnya. Token QR ini kedaluwarsa untuk pengambilan ganda.
         </div>
-        
+
         {% elif form.current_status == 'Tidak Lolos' %}
         <div class="bg-red-50 p-4 rounded-xl text-center text-red-800 font-semibold border border-red-200 text-sm">
             🛑 Pendonor Ditolak berdasarkan pemeriksaan rekam medis vitalitas.
@@ -93,4 +87,34 @@
     </form>
     {% endif %}
 </div>
+
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script>
+    {% if not form %}
+    function onScanSuccess(decodedText, decodedResult) {
+        html5QrcodeScanner.clear().then(() => {
+            if (decodedText.startsWith('http://') || decodedText.startsWith('https://')) {
+                window.location.href = decodedText;
+            } else {
+                let tokenInput = document.getElementById('token-input');
+                if (tokenInput) {
+                    tokenInput.value = decodedText;
+                    tokenInput.closest('form').submit();
+                }
+            }
+        }).catch(error => {
+            console.error("Gagal mematikan kamera:", error);
+        });
+    }
+
+    function onScanFailure(error) {}
+
+    let html5QrcodeScanner = new Html5QrcodeScanner(
+        "qr-reader",
+        { fps: 15, qrbox: { width: 250, height: 250 } },
+        false
+    );
+    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    {% endif %}
+</script>
 {% endblock %}

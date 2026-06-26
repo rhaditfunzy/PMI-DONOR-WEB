@@ -2,7 +2,7 @@
 {% block content %}
 <div class="bg-white p-4 sm:p-6 rounded-xl border shadow-sm w-full overflow-hidden">
     <h3 class="font-bold text-gray-800 mb-4 text-sm uppercase tracking-wider">Pencarian Global & Log Registrasi</h3>
-    
+
     <form method="GET" class="flex flex-col sm:flex-row gap-2 mb-6">
         <input type="text" name="q" value="{{ search_q }}" placeholder="Cari berdasarkan Nama, Username, Nomor HP, atau Nama Event..." class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
         <button type="submit" class="bg-gray-800 text-white font-bold px-6 py-2 rounded-lg text-sm hover:bg-gray-900 transition-all w-full sm:w-auto">Cari</button>
@@ -53,12 +53,18 @@
                                 <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-gray-50 text-gray-400">Akun Baru</span>
                             {% endif %}
                         </td>
-                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                        <td class="px-4 py-3 text-center whitespace-nowrap flex gap-1.5 justify-center">
                             {% if last_form %}
-                                <a href="{{ url_for('verify_qr_token', token=last_form.qr_token.token) }}" class="bg-red-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-red-700 shadow-sm">Buka Rekam</a>
+                                <a href="{{ url_for('verify_qr_token', token=last_form.qr_token.token) }}" class="bg-red-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-red-700 shadow-sm transition">Buka Rekam</a>
                             {% else %}
                                 <button disabled class="bg-gray-200 text-gray-400 px-3 py-1 rounded text-xs font-medium cursor-not-allowed">Belum Ada Form</button>
                             {% endif %}
+
+                            <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST" onsubmit="return confirm('PERINGATAN! Menghapus akun ini akan menghapus seluruh data kuesioner dan riwayat donor mereka. Yakin tetap hapus?');" class="inline">
+                                <button type="submit" class="bg-gray-500 text-white text-xs px-2.5 py-1 rounded hover:bg-red-600 font-bold transition shadow-sm">
+                                    🗑️ Hapus Akun
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 {% endfor %}

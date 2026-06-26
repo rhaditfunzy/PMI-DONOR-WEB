@@ -1,23 +1,96 @@
-{% extends 'base.html' %}
-{% block content %}
-<div class="max-w-md mx-auto bg-white rounded-xl shadow-md p-6 border border-gray-100 mt-10">
-    <div class="text-center mb-6">
-        <h2 class="text-2xl font-bold text-gray-800">Registrasi Pendonor</h2>
-        <p class="text-gray-500 text-sm">Isi data akun Anda secara akurat</p>
-    </div>
-    <form method="POST">
-        <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Nama Lengkap (Sesuai Identitas)</label>
-            <input type="text" name="nama_lengkap" required placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun - PMI Donor Darah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#FAFAFA] min-h-screen flex flex-col justify-between p-4 md:p-8 relative overflow-x-hidden">
+
+    <div class="hidden lg:block absolute top-0 right-0 w-[40vw] h-[25vh] bg-[#DE2121] rounded-bl-[80px] -z-10"></div>
+
+    <div class="w-full max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12 my-auto z-10 py-4">
+
+        <div class="w-full lg:w-1/2 flex flex-col space-y-4 text-left px-2 order-last lg:order-first">
+            <div class="space-y-2">
+                <h1 class="text-2xl md:text-3xl lg:text-4xl font-black text-gray-900 tracking-tight leading-tight">
+                    Mulai Langkah <br>
+                    <span class="text-[#DE2121]">Kebaikanmu Sekarang</span>
+                </h1>
+                <p class="text-xs md:text-sm text-gray-500 font-medium max-w-sm leading-relaxed">
+                    Satu akun untuk mengelola riwayat donor, mendapatkan jadwal event terdekat, dan kartu digital resmi.
+                </p>
+            </div>
+            <div class="border-t border-gray-200 pt-3 max-w-xs">
+                <p class="text-[10px] text-gray-400 font-semibold leading-relaxed">
+                    💡 <span class="text-gray-600">Catatan:</span> Sistem otomatis membuatkan Username Unik (USN) setelah Anda mendaftar.
+                </p>
+            </div>
         </div>
-        <div class="mb-6">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Buat Password</label>
-            <input type="password" name="password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+
+        <div class="w-full lg:w-[400px] bg-white p-6 md:p-8 rounded-2xl border border-gray-100 shadow-lg flex flex-col mt-4 lg:mt-0">
+            <div class="mb-5">
+                <h2 class="text-xl font-bold text-gray-900 tracking-tight">Daftar Akun</h2>
+                <p class="text-[11px] font-semibold text-gray-400 mt-0.5">Lengkapi nama asli Anda untuk mendaftar</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="mb-4 p-2.5 rounded-lg text-xs font-bold bg-red-50 text-[#DE2121] border border-red-100">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-700 mb-1">Nama Lengkap (Sesuai KTP)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 text-xs">📝</span>
+                        <input type="text" name="nama_lengkap" required placeholder="Masukkan nama lengkap Anda"
+                            class="w-full pl-8 pr-3 py-2 bg-white border border-gray-200 text-xs rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#DE2121] focus:outline-none transition-all text-gray-800 font-medium">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-700 mb-1">Buat Kata Sandi</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 text-xs">🔒</span>
+                        <input type="password" id="password" name="password" required placeholder="Minimal 6 karakter"
+                            class="w-full pl-8 pr-9 py-2 bg-white border border-gray-200 text-xs rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#DE2121] focus:outline-none transition-all text-gray-800 font-medium">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-[#DE2121] hover:bg-[#C01A1A] text-white font-bold py-2.5 rounded-xl text-xs transition-all shadow-sm mt-2">
+                    Daftar Akun Resmi
+                </button>
+            </form>
+
+            <div class="text-center mt-5 text-[11px] font-semibold text-gray-400 border-t border-gray-50 pt-4">
+                Sudah punya akun resmi? <a href="{{ url_for('login_peserta') }}" class="text-[#DE2121] font-bold hover:underline">Masuk di sini</a>
+            </div>
         </div>
-        <button type="submit" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-lg hover:bg-red-700 transition">Daftar Sekarang</button>
-    </form>
-    <div class="text-center mt-4 text-sm text-gray-600">
-        Sudah memiliki akun? <a href="{{ url_for('login_peserta') }}" class="text-red-600 hover:underline">Masuk</a>
     </div>
-</div>
-{% endblock %}
+
+    <div class="w-full text-center py-4 text-[10px] font-bold text-gray-400/80 whitespace-nowrap mt-6">
+        <span>🛡️ Data KTP Anda dienkripsi aman bersama PMI</span>
+    </div>
+
+    <script>
+        function togglePasswordVisibility() {
+            const pwdInput = document.getElementById('password');
+            pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+        }
+    </script>
+</body>
+</html>

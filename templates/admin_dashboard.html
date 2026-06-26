@@ -1,53 +1,192 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
     <div>
-        <h2 class="text-2xl font-bold text-gray-800">Admin Command Center</h2>
-        <p class="text-xs text-gray-500">Sistem Registrasi & Alur Validasi Donor Darah</p>
+        <h2 class="text-2xl font-black text-gray-900 tracking-tight">Admin Command Center</h2>
+        <p class="text-xs font-semibold text-gray-400 mt-0.5">Sistem Registrasi & Alur Validasi Donor Darah</p>
     </div>
-    <div class="flex flex-wrap gap-2">
-        <a href="{{ url_for('admin_scan_input') }}" class="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow hover:bg-red-700 transition">🔴 PINDAI / SCAN QR CODE</a>
-        <a href="{{ url_for('admin_events') }}" class="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-900 transition">Kelola Event</a>
-        <a href="{{ url_for('admin_users') }}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-300 transition">Cari Peserta</a>
-    </div>
+    <a href="/admin/scan" class="inline-flex items-center space-x-2 bg-[#DE2121] hover:bg-red-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all shadow-md shadow-red-500/10">
+        <span>🔲</span>
+        <span>Pindai / Scan QR Code</span>
+    </a>
 </div>
 
-<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
-    <div class="bg-white p-4 rounded-xl border shadow-sm"><span class="text-xs font-bold text-gray-400 uppercase">Total Peserta</span><span class="block text-2xl font-black text-gray-800">{{ total_peserta }}</span></div>
-    <div class="bg-white p-4 rounded-xl border shadow-sm"><span class="text-xs font-bold text-gray-400 uppercase">Total Event</span><span class="block text-2xl font-black text-gray-800">{{ total_event }}</span></div>
-    <div class="bg-white p-4 rounded-xl border shadow-sm"><span class="text-xs font-bold text-gray-400 uppercase">Total Pendaftar</span><span class="block text-2xl font-black text-gray-800">{{ total_pendaftar }}</span></div>
-    <div class="bg-green-50 p-4 rounded-xl border border-green-200 shadow-sm"><span class="text-xs font-bold text-green-600 uppercase">Hadiah Diambil</span><span class="block text-2xl font-black text-green-700">{{ stats['Hadiah Sudah Diambil'] }}</span></div>
-</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
 
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    <div class="bg-white p-6 rounded-xl border shadow-sm md:col-span-1">
-        <h3 class="font-bold text-gray-800 mb-4 text-sm uppercase tracking-wider">Metrik Status Alur (FSM)</h3>
-        <div class="space-y-3 text-xs">
-            {% for state, count in stats.items() %}
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col justify-between">
+        <div class="p-5 flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center text-xl text-[#DE2121]">👥</div>
             <div>
-                <div class="flex justify-between font-semibold text-gray-600 mb-1">
-                    <span>{{ state }}</span><span>{{ count }}</span>
+                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Total Peserta</span>
+                <span class="text-2xl font-black text-gray-900 leading-none">{{ total_peserta }}</span>
+                <span class="text-[11px] font-medium text-gray-400 block mt-0.5">Orang terdaftar</span>
+            </div>
+        </div>
+        <a href="/admin/users" class="bg-red-50/40 hover:bg-red-50 px-5 py-2 border-t border-gray-50 flex justify-between items-center text-[11px] font-bold text-[#DE2121] transition-all">
+            <span>Lihat detail</span> <span>&rarr;</span>
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col justify-between">
+        <div class="p-5 flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-xl text-blue-600">📅</div>
+            <div>
+                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Total Event</span>
+                <span class="text-2xl font-black text-gray-900 leading-none">{{ total_event }}</span>
+                <span class="text-[11px] font-medium text-gray-400 block mt-0.5">Agenda kegiatan</span>
+            </div>
+        </div>
+        <a href="/admin/events" class="bg-blue-50/40 hover:bg-blue-50 px-5 py-2 border-t border-gray-50 flex justify-between items-center text-[11px] font-bold text-blue-600 transition-all">
+            <span>Lihat detail</span> <span>&rarr;</span>
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col justify-between">
+        <div class="p-5 flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-2xl bg-green-50 flex items-center justify-center text-xl text-green-600">🎁</div>
+            <div>
+                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Hadiah Diambil</span>
+                <span class="text-2xl font-black text-green-600 leading-none">{{ stats['Hadiah Sudah Diambil'] }}</span>
+                <span class="text-[11px] font-medium text-gray-400 block mt-0.5">Suvenir tersalurkan</span>
+            </div>
+        </div>
+        <a href="/admin/hadiah" class="bg-green-50/40 hover:bg-green-50 px-5 py-2 border-t border-gray-50 flex justify-between items-center text-[11px] font-bold text-green-600 transition-all">
+            <span>Lihat detail</span> <span>&rarr;</span>
+        </a>
+    </div>
+
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+        <div>
+            <h3 class="text-xs font-black text-gray-900 uppercase tracking-wider mb-4">Metrik Status Alur (FSM)</h3>
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                        <div class="flex items-center space-x-2"><span>🕒</span> <span>Menunggu Pemeriksaan</span></div>
+                        <span>{{ stats['Menunggu Pemeriksaan'] }}</span>
+                    </div>
+                    <div class="w-full bg-gray-100 h-2 rounded-full"><div class="bg-amber-500 h-2 rounded-full" style="width: 25%"></div></div>
                 </div>
-                <div class="w-full bg-gray-100 rounded-full h-2">
-                    {% set pct = (count / (total_pendaftar if total_pendaftar > 0 else 1) * 100) | int %}
-                    <div class="bg-red-600 h-2 rounded-full" style="width: {{ pct }}%"></div>
+                <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                        <div class="flex items-center space-x-2"><span>🔍</span> <span>Lolos Donor</span></div>
+                        <span>{{ stats['Lolos Donor'] }}</span>
+                    </div>
+                    <div class="w-full bg-gray-100 h-2 rounded-full"><div class="bg-blue-500 h-2 rounded-full" style="width: 25%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                        <div class="flex items-center space-x-2"><span>❌</span> <span>Tidak Lolos</span></div>
+                        <span>{{ stats['Tidak Lolos'] }}</span>
+                    </div>
+                    <div class="w-full bg-gray-100 h-2 rounded-full"><div class="bg-red-500 h-2 rounded-full" style="width: 25%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                        <div class="flex items-center space-x-2"><span>✨</span> <span>Hadiah Sudah Diambil</span></div>
+                        <span>{{ stats['Hadiah Sudah Diambil'] }}</span>
+                    </div>
+                    <div class="w-full bg-gray-100 h-2 rounded-full"><div class="bg-green-500 h-2 rounded-full" style="width: 25%"></div></div>
                 </div>
             </div>
-            {% endfor %}
         </div>
     </div>
 
-    <div class="bg-white p-6 rounded-xl border shadow-sm md:col-span-2">
-        <h3 class="font-bold text-gray-800 mb-2 text-sm uppercase tracking-wider">Ekspor Data Laporan</h3>
-        <p class="text-xs text-gray-500 mb-4">Unduh data rekapitulasi ke format spreadsheet terstruktur untuk analisis instan.</p>
-        <div class="flex flex-wrap gap-4">
-            <a href="{{ url_for('export_data', fmt='excel') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-5 rounded-lg text-sm transition flex items-center space-x-2">
-                <span>📊 Ekspor Berkas Excel (.xlsx)</span>
+    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+        <div>
+            <h3 class="text-xs font-black text-gray-900 uppercase tracking-wider mb-2">Ekspor Data Laporan</h3>
+            <p class="text-xs font-medium text-gray-400 leading-relaxed mb-6">Unduh data rekapitulasi ke format spreadsheet terstruktur untuk analisis instan.</p>
+
+            <div class="flex items-center justify-center space-x-4 py-4 bg-slate-50 rounded-xl border border-dashed border-gray-200 mb-6">
+                <div class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded text-xs">.XLSX</div>
+                <div class="text-gray-300 font-bold text-xl">&harr;</div>
+                <div class="bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded text-xs">.CSV</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <a href="/admin/export/excel" class="bg-[#00A86B] hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-center text-xs transition-all shadow-sm">
+                📈 Ekspor Berkas Excel (.xlsx)
             </a>
-            <a href="{{ url_for('export_data', fmt='csv') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-5 rounded-lg text-sm transition flex items-center space-x-2">
-                <span>📄 Ekspor Berkas CSV</span>
+            <a href="/admin/export/csv" class="bg-[#1E40AF] hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-center text-xs transition-all shadow-sm">
+                📄 Ekspor Berkas CSV
             </a>
         </div>
     </div>
 </div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm lg:col-span-2">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xs font-black text-gray-900 uppercase tracking-wider">Grafik Ringkasan</h3>
+            <span class="text-[10px] font-bold bg-gray-50 px-2.5 py-1 rounded-lg border text-gray-500">Data Realtime</span>
+        </div>
+        <div class="h-48 w-full">
+            <canvas id="barChart"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+        <h3 class="text-xs font-black text-gray-900 uppercase tracking-wider mb-4">Distribusi Status</h3>
+        <div class="w-32 h-32 mx-auto">
+            <canvas id="pieChart"></canvas>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[10px] font-bold text-gray-500 mt-4">
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 bg-amber-500 rounded-full inline-block"></span> <span>Pemeriksaan</span></div>
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 bg-blue-500 rounded-full inline-block"></span> <span>Lolos Donor</span></div>
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 bg-red-500 rounded-full inline-block"></span> <span>Tidak Lolos</span></div>
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 bg-green-500 rounded-full inline-block"></span> <span>Hadiah</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctxBar = document.getElementById('barChart').getContext('2d');
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            // Label diubah menjadi total peserta terdaftar menggantikan pendaftar sebelumnya
+            labels: ['Total Peserta', 'Lolos Donor', 'Tidak Lolos'],
+            datasets: [{
+                label: 'Jumlah',
+                data: [{{ total_peserta }}, {{ stats['Lolos Donor'] }}, {{ stats['Tidak Lolos'] }}],
+                backgroundColor: ['#DE2121', '#3B82F6', '#EF4444'],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+
+    const ctxPie = document.getElementById('pieChart').getContext('2d');
+    new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: ['Pemeriksaan', 'Lolos', 'Gagal', 'Hadiah'],
+            datasets: [{
+                data: [
+                    {{ stats['Menunggu Pemeriksaan'] }},
+                    {{ stats['Lolos Donor'] }},
+                    {{ stats['Tidak Lolos'] }},
+                    {{ stats['Hadiah Sudah Diambil'] }}
+                ],
+                backgroundColor: ['#F59E0B', '#3B82F6', '#EF4444', '#10B981']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            cutout: '70%'
+        }
+    });
+</script>
+
 {% endblock %}
