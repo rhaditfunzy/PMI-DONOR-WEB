@@ -11,6 +11,7 @@
     {% endif %}
 
     <form method="POST" class="flex gap-2 border-b pb-6 mb-6">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <input type="text" id="token-input" name="token" required value="{{ token if token else '' }}" placeholder="Masukkan UUID Token atau Tempel URL Hasil Scan..." class="font-mono w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
         <button type="submit" class="bg-red-600 text-white font-bold px-6 py-2 rounded-lg text-sm hover:bg-red-700 transition">Proses</button>
     </form>
@@ -24,7 +25,7 @@
         <div class="grid grid-cols-2 gap-y-2 text-xs sm:text-sm">
             <div><span class="text-gray-400">Nama Lengkap:</span> <p class="font-bold text-gray-900">{{ form.user.nama_lengkap }}</p></div>
             <div><span class="text-gray-400">Username Unik:</span> <p class="font-mono text-red-600 font-bold">{{ form.user.username }}</p></div>
-            <div><span class="text-gray-400">Golongan Darah:</span> <p class="font-bold text-red-600">{{ form.golongan_darah }}</p></div>
+            <div><span class="text-gray-400">Golongan Darah:</span> <p class="font-bold text-red-600">{{ form.blood_type }}</p></div>
             <div><span class="text-gray-400">No. WhatsApp:</span> <p class="font-medium">{{ form.nomor_hp }}</p></div>
             <div class="col-span-2"><span class="text-gray-400">Event Diikuti:</span> <p class="font-semibold text-gray-800">{{ form.event.nama_event }}</p></div>
         </div>
@@ -33,20 +34,21 @@
     <div class="mb-6">
         <h4 class="font-bold text-gray-800 text-xs uppercase tracking-wider mb-2">Jawaban Pertanyaan Kuesioner Mandiri</h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-amber-50 p-3 rounded-lg border border-amber-200">
-            <div>😷 Sedang sakit: <strong class="text-gray-900">{{ form.screening.sakit }}</strong></div>
-            <div>🔥 Sedang demam: <strong class="text-gray-900">{{ form.screening.demam }}</strong></div>
-            <div>💊 Sedang minum obat: <strong class="text-gray-900">{{ form.screening.obat }}</strong></div>
-            <div>🔪 Operasi 6 bln terakhir: <strong class="text-gray-900">{{ form.screening.operasi }}</strong></div>
-            <div>😴 Tidur ≥ 5 Jam: <strong class="text-gray-900">{{ form.screening.tidur }}</strong></div>
-            <div>⚖️ BB ≥ 45 Kg: <strong class="text-gray-900">{{ form.screening.berat_minimal }}</strong></div>
-            <div>💉 Transfusi darah: <strong class="text-gray-900">{{ form.screening.transfusi }}</strong></div>
+            <div>Sedang sakit: <strong class="text-gray-900">{{ form.screening.sakit }}</strong></div>
+            <div>Sedang demam: <strong class="text-gray-900">{{ form.screening.demam }}</strong></div>
+            <div>Sedang minum obat: <strong class="text-gray-900">{{ form.screening.obat }}</strong></div>
+            <div>Operasi 6 bln terakhir: <strong class="text-gray-900">{{ form.screening.operasi }}</strong></div>
+            <div>Tidur ≥ 5 Jam: <strong class="text-gray-900">{{ form.screening.tidur }}</strong></div>
+            <div>BB ≥ 45 Kg: <strong class="text-gray-900">{{ form.screening.berat_minimal }}</strong></div>
+            <div>Transfusi darah: <strong class="text-gray-900">{{ form.screening.transfusi }}</strong></div>
             {% if form.jenis_kelamin == 'Perempuan' %}
-            <div>🤰 Sedang hamil/menyusui: <strong class="text-gray-900">{{ form.screening.hamil }}</strong></div>
+            <div>Sedang hamil/menyusui: <strong class="text-gray-900">{{ form.screening.hamil }}</strong></div>
             {% endif %}
         </div>
     </div>
 
     <form method="POST">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         {% if form.current_status == 'Menunggu Pemeriksaan' %}
         <div class="bg-white border-2 border-red-200 p-4 rounded-xl mb-4">
             <h4 class="font-bold text-red-600 text-sm mb-3">Formulir Pemeriksaan Vitalitas (Meja Pemeriksaan)</h4>
@@ -69,19 +71,19 @@
 
         {% elif form.current_status == 'Lolos Donor' %}
         <div class="text-center p-6 bg-emerald-50 border-2 border-emerald-400 rounded-xl">
-            <p class="text-base font-bold text-emerald-800 mb-1">🎁 PENDONOR LOLOS & BERHAK MENERIMA HADIAH</p>
+            <p class="text-base font-bold text-emerald-800 mb-1">PENDONOR LOLOS & BERHAK MENERIMA HADIAH</p>
             <p class="text-xs text-emerald-600 mb-4">Tekan tombol di bawah untuk memvalidasi penyerahan bingkisan souvenir.</p>
             <button type="submit" name="action" value="Hadiah Sudah Diambil" class="bg-emerald-600 text-white font-black px-8 py-3 rounded-xl text-base hover:bg-emerald-700 w-full shadow-md tracking-wider">SELESAI AMBIL HADIAH</button>
         </div>
 
         {% elif form.current_status == 'Hadiah Sudah Diambil' %}
         <div class="bg-gray-100 p-4 rounded-xl text-center text-gray-500 font-semibold border text-sm">
-            ❌ Hadiah sudah diserahkan sebelumnya. Token QR ini kedaluwarsa untuk pengambilan ganda.
+            Hadiah sudah diserahkan sebelumnya. Token QR ini kedaluwarsa untuk pengambilan ganda.
         </div>
 
         {% elif form.current_status == 'Tidak Lolos' %}
         <div class="bg-red-50 p-4 rounded-xl text-center text-red-800 font-semibold border border-red-200 text-sm">
-            🛑 Pendonor Ditolak berdasarkan pemeriksaan rekam medis vitalitas.
+            Pendonor ditolak berdasarkan pemeriksaan rekam medis vitalitas.
         </div>
         {% endif %}
     </form>
@@ -93,7 +95,7 @@
     {% if not form %}
     function onScanSuccess(decodedText, decodedResult) {
         html5QrcodeScanner.clear().then(() => {
-            if (decodedText.startsWith('http://') || decodedText.startsWith('https://')) {
+            if (decodedText.startsWith(window.location.origin + '/verify/') || decodedText.startsWith('/verify/')) {
                 window.location.href = decodedText;
             } else {
                 let tokenInput = document.getElementById('token-input');

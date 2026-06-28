@@ -31,14 +31,14 @@
                         <td class="px-4 py-3">
                             {% if last_form %}
                                 <span class="font-medium text-gray-800">{{ last_form.event.nama_event }}</span>
-                                <span class="block text-[10px] text-gray-400">📅 {{ last_form.event.tanggal }}</span>
+                                <span class="block text-[10px] text-gray-400">{{ last_form.event.tanggal }}</span>
                             {% else %}
                                 <span class="text-gray-400 italic">Belum mendaftar event</span>
                             {% endif %}
                         </td>
                         <td class="px-4 py-3 text-center font-bold text-red-600">
                             {% if last_form %}
-                                <span class="bg-red-50 px-2 py-0.5 rounded border border-red-200">{{ last_form.golongan_darah }}</span>
+                                <span class="bg-red-50 px-2 py-0.5 rounded border border-red-200">{{ last_form.blood_type }}</span>
                             {% else %}
                                 -
                             {% endif %}
@@ -61,8 +61,9 @@
                             {% endif %}
 
                             <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST" onsubmit="return confirm('PERINGATAN! Menghapus akun ini akan menghapus seluruh data kuesioner dan riwayat donor mereka. Yakin tetap hapus?');" class="inline">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="bg-gray-500 text-white text-xs px-2.5 py-1 rounded hover:bg-red-600 font-bold transition shadow-sm">
-                                    🗑️ Hapus Akun
+                                    Hapus Akun
                                 </button>
                             </form>
                         </td>

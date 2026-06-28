@@ -50,6 +50,7 @@ class DonorForm(db.Model):
     umur = db.Column(db.Integer, nullable=False)
     jenis_kelamin = db.Column(db.String(15), nullable=False)
     golongan_darah = db.Column(db.String(5), nullable=False)
+    rhesus = db.Column(db.String(1), nullable=False)
     nomor_hp = db.Column(db.String(20), nullable=False)
     alamat = db.Column(db.Text, nullable=True)
     jumlah_donor_sebelumnya = db.Column(db.Integer, default=0)
@@ -65,6 +66,10 @@ class DonorForm(db.Model):
     def current_status(self):
         latest = DonorStatus.query.filter_by(donor_form_id=self.id).order_by(DonorStatus.timestamp.desc()).first()
         return latest.status if latest else "Menunggu Pemeriksaan"
+
+    @property
+    def blood_type(self):
+        return f"{self.golongan_darah}{self.rhesus}"
 
 class Screening(db.Model):
     __tablename__ = 'screenings'

@@ -1,7 +1,10 @@
 import io
+import os
+import re
 import secrets
+import sqlite3
 from datetime import datetime
-from flask import Flask, render_template, redirect, url_for, flash, request, send_file, jsonify
+from flask import Flask, render_template, redirect, url_for, flash, request, send_file, abort, session
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 import qrcode
 import openpyxl
@@ -9,10 +12,61 @@ from openpyxl.styles import Font, PatternFill
 
 from models import db, User, Event, DonorForm, Screening, Examination, DonorStatus, QRToken, AuditLog
 
+# Optional environment loading for local deployment convenience
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 app = Flask(__name__)
-app.config['SECRET_KEY'] = secrets.token_hex(32)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///pmi_donor.db'
+secret_key = os.environ.get('SECRET_KEY')
+if not secret_key:
+    secret_key = secrets.token_hex(32)
+    if os.environ.get('FLASK_ENV', '').lower() != 'development':
+        print('[WARNING] SECRET_KEY environment variable is not set. Using a random key for this run.')
+
+app.config['SECRET_KEY'] = secret_key
+base_dir = os.path.abspath(os.path.dirname(__file__))
+old_db = os.path.join(base_dir, 'instance', 'pmi_donor.db')
+debug_mode = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+use_secure_cookie = os.environ.get('SESSION_COOKIE_SECURE', 'false').lower() == 'true'
+
+selected_db = 'sqlite:///' + old_db.replace('\\', '/')
+
+app.config['SQLALCHEMY_DATABASE_URI'] = selected_db
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config['SESSION_COOKIE_SECURE'] = use_secure_cookie and not debug_mode
+app.config['REMEMBER_COOKIE_SECURE'] = use_secure_cookie and not debug_mode
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['REMEMBER_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['REMEMBER_COOKIE_SAMESITE'] = 'Lax'
+
+# Ensure old DB schema has rhesus column on startup
+try:
+    conn = sqlite3.connect(old_db)
+    cur = conn.cursor()
+    cur.execute("PRAGMA table_info('donor_forms')")
+    columns = [row[1] for row in cur.fetchall()]
+    if 'rhesus' not in columns:
+        cur.execute('ALTER TABLE donor_forms ADD COLUMN rhesus VARCHAR(1) DEFAULT "+"')
+        cur.execute('UPDATE donor_forms SET rhesus = "+" WHERE rhesus IS NULL')
+        conn.commit()
+    conn.close()
+except Exception as err:
+    print(f'[WARNING] Tidak dapat memperbarui schema pmi_donor.db: {err}')
+
+@app.context_processor
+def csrf_context_processor():
+    return dict(csrf_token=generate_csrf_token)
+
+@app.before_request
+def csrf_protect():
+    if request.method == 'POST':
+        token = request.form.get('_csrf_token')
+        if not token or token != session.get('_csrf_token'):
+            abort(400, description='CSRF token invalid or missing.')
 
 db.init_app(app)
 
@@ -49,16 +103,45 @@ def change_donor_status(donor_form, next_status, actor_id, detail_msg=""):
     db.session.commit()
     return True, "Status berhasil diperbarui."
 
+# --- UTILITY ---
+
+def safe_int(value, default=0):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def safe_float(value, default=0.0):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def generate_csrf_token():
+    token = session.get('_csrf_token')
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session['_csrf_token'] = token
+    return token
+
+
 # --- AUTO SEEDER AKUN ADMIN ---
 def seed_admin():
-    admin_username = "adminpmibatola15"
-    admin = User.query.filter_by(username=admin_username).first()
+    admin_username = os.environ.get('DEFAULT_ADMIN_USERNAME')
+    admin_password = os.environ.get('DEFAULT_ADMIN_PASSWORD')
+    if not admin_username or not admin_password:
+        print('[INFO] DEFAULT_ADMIN_USERNAME or DEFAULT_ADMIN_PASSWORD not set. Default admin user not created.')
+        return
+
+    admin = User.query.filter_by(username=admin_username, role='admin').first()
     if not admin:
         new_admin = User(role='admin', nama_lengkap='Admin PMI Batola', username=admin_username)
-        new_admin.set_password('lapangan5desemberbatola')
+        new_admin.set_password(admin_password)
         db.session.add(new_admin)
         db.session.commit()
-        print("[Sistem] Akun Admin otomatis berhasil dibuat.")
+        print('[Sistem] Akun Admin otomatis berhasil dibuat.')
 
 # --- UTILITY GENERATE UNIQUE USERNAME ---
 def generate_unique_username(nama_lengkap):
@@ -113,6 +196,10 @@ def register_peserta():
             flash('Semua field wajib diisi!', 'danger')
             return redirect(url_for('register_peserta'))
 
+        if len(password) < 6:
+            flash('Kata sandi minimal harus 6 karakter.', 'danger')
+            return redirect(url_for('register_peserta'))
+
         username = generate_unique_username(nama_lengkap)
         new_user = User(role='peserta', nama_lengkap=nama_lengkap, username=username)
         new_user.set_password(password)
@@ -164,15 +251,44 @@ def form_donor(event_id):
             return redirect(url_for('peserta_dashboard'))
 
     if request.method == 'POST':
+        nama_lengkap = current_user.nama_lengkap
+        nomor_hp = request.form.get('nomor_hp')
+        jenis_kelamin = request.form.get('jenis_kelamin')
+        golongan_darah = request.form.get('golongan_darah')
+        rhesus = request.form.get('rhesus')
+        umur = safe_int(request.form.get('umur'), None)
+        jumlah_donor_sebelumnya = safe_int(request.form.get('jumlah_donor_sebelumnya', 0), 0)
+
+        if umur is None or umur < 17 or umur > 65:
+            flash('Umur harus diisi antara 17 hingga 65 tahun.', 'danger')
+            return redirect(url_for('form_donor', event_id=event_id))
+
+        if jenis_kelamin not in ['Laki-laki', 'Perempuan']:
+            flash('Jenis kelamin tidak valid.', 'danger')
+            return redirect(url_for('form_donor', event_id=event_id))
+
+        if golongan_darah not in ['A', 'B', 'AB', 'O']:
+            flash('Golongan darah tidak valid.', 'danger')
+            return redirect(url_for('form_donor', event_id=event_id))
+
+        if rhesus not in ['+', '-']:
+            flash('Rhesus darah tidak valid.', 'danger')
+            return redirect(url_for('form_donor', event_id=event_id))
+
+        if not nomor_hp or len(nomor_hp) < 8:
+            flash('Nomor HP harus diisi dengan benar.', 'danger')
+            return redirect(url_for('form_donor', event_id=event_id))
+
         form_data = DonorForm(
             user_id=current_user.id,
             event_id=event.id,
-            umur=int(request.form.get('umur')),
-            jenis_kelamin=request.form.get('jenis_kelamin'),
-            golongan_darah=request.form.get('golongan_darah'),
-            nomor_hp=request.form.get('nomor_hp'),
+            umur=umur,
+            jenis_kelamin=jenis_kelamin,
+            golongan_darah=golongan_darah,
+            rhesus=rhesus,
+            nomor_hp=nomor_hp,
             alamat=request.form.get('alamat'),
-            jumlah_donor_sebelumnya=int(request.form.get('jumlah_donor_sebelumnya', 0))
+            jumlah_donor_sebelumnya=jumlah_donor_sebelumnya
         )
         db.session.add(form_data)
         db.session.flush()
@@ -186,7 +302,7 @@ def form_donor(event_id):
             tidur=request.form.get('tidur'),
             berat_minimal=request.form.get('berat_minimal'),
             transfusi=request.form.get('transfusi'),
-            hamil=request.form.get('hamil') if request.form.get('jenis_kelamin') == 'Perempuan' else 'Tidak'
+            hamil=request.form.get('hamil') if jenis_kelamin == 'Perempuan' else 'Tidak'
         )
         db.session.add(screening_data)
 
@@ -208,7 +324,7 @@ def view_qr(form_id):
     form = DonorForm.query.get_or_404(form_id)
     if form.user_id != current_user.id and current_user.role != 'admin':
         return "Akses Ditolak", 403
-    return render_template('peserta_form.html', view_qr=True, font=form)
+    return render_template('peserta_form.html', view_qr=True, form=form)
 
 @app.route('/qr/generate/<token>')
 def generate_qr_image(token):
@@ -221,7 +337,7 @@ def generate_qr_image(token):
 
     img = qr.make_image(fill_color="#DC2626", back_color="white")
     img_io = io.BytesIO()
-    img.make_image_file = img.save(img_io, 'PNG')
+    img.save(img_io, 'PNG')
     img_io.seek(0)
     return send_file(img_io, mimetype='image/png')
 
@@ -262,12 +378,27 @@ def admin_hadiah():
 def admin_events():
     if current_user.role != 'admin': return redirect(url_for('login_peserta'))
     if request.method == 'POST':
+        nama_event = request.form.get('nama_event')
+        lokasi = request.form.get('lokasi')
+        tanggal_input = request.form.get('tanggal')
+        penanggung_jawab = request.form.get('penanggung_jawab')
+
+        if not nama_event or not lokasi or not tanggal_input or not penanggung_jawab:
+            flash('Nama event, lokasi, tanggal, dan penanggung jawab wajib diisi.', 'danger')
+            return redirect(url_for('admin_events'))
+
+        try:
+            tanggal = datetime.strptime(tanggal_input, '%Y-%m-%d').date()
+        except ValueError:
+            flash('Format tanggal event tidak valid.', 'danger')
+            return redirect(url_for('admin_events'))
+
         new_event = Event(
-            nama_event=request.form.get('nama_event'),
-            lokasi=request.form.get('lokasi'),
-            tanggal=datetime.strptime(request.form.get('tanggal'), '%Y-%m-%d').date(),
+            nama_event=nama_event,
+            lokasi=lokasi,
+            tanggal=tanggal,
             deskripsi=request.form.get('deskripsi'),
-            penanggung_jawab=request.form.get('penanggung_jawab'),
+            penanggung_jawab=penanggung_jawab,
             status_pendaftaran='Buka'
         )
         db.session.add(new_event)
@@ -281,10 +412,12 @@ def admin_events():
     events = Event.query.order_by(Event.tanggal.desc()).all()
     return render_template('admin_events.html', events=events)
 
-@app.route('/admin/event/toggle/<int:event_id>')
+@app.route('/admin/event/toggle/<int:event_id>', methods=['POST'])
 @login_required
 def toggle_event_status(event_id):
-    if current_user.role != 'admin': return redirect(url_for('login_peserta'))
+    if current_user.role != 'admin':
+        return redirect(url_for('login_peserta'))
+
     event = Event.query.get_or_404(event_id)
 
     if event.status_pendaftaran == 'Buka':
@@ -375,7 +508,8 @@ def delete_user(user_id):
 @app.route('/admin/scan', methods=['GET', 'POST'])
 @login_required
 def admin_scan_input():
-    if current_user.role != 'admin': return redirect(url_for('login_peserta'))
+    if current_user.role != 'admin':
+        return redirect(url_for('login_peserta'))
     if request.method == 'POST':
         token = request.form.get('token')
         if "/verify/" in token:
@@ -383,28 +517,29 @@ def admin_scan_input():
         return redirect(url_for('verify_qr_token', token=token))
     return render_template('admin_scan.html')
 
+
 @app.route('/verify/<token>', methods=['GET', 'POST'])
 @login_required
 def verify_qr_token(token):
-    if current_user.role != 'admin': return "Akses Khusus Petugas", 403
+    if current_user.role != 'admin':
+        return "Akses Khusus Petugas", 403
+
     qr_rec = QRToken.query.filter_by(token=token).first_or_404()
     form = qr_rec.donor_form
-
-    exam = Examination.query.filter_by(donor_form_id=form.id).first()
-    if not exam:
-        exam = Examination(donor_form_id=form.id)
-        db.session.add(exam)
-        db.session.commit()
 
     if request.method == 'POST':
         action = request.form.get('action')
 
         if action in ['Lolos Donor', 'Tidak Lolos']:
-            exam.sistolik = int(request.form.get('sistolik', 0) or 0)
-            exam.diastolik = int(request.form.get('diastolik', 0) or 0)
-            exam.hemoglobin = float(request.form.get('hemoglobin', 0) or 0)
-            exam.berat_badan = float(request.form.get('berat_badan', 0) or 0)
-            exam.suhu_tubuh = float(request.form.get('suhu_tubuh', 0) or 0)
+            exam = Examination.query.filter_by(donor_form_id=form.id).first()
+            if not exam:
+                exam = Examination(donor_form_id=form.id)
+                db.session.add(exam)
+            exam.sistolik = safe_int(request.form.get('sistolik', 0), 0)
+            exam.diastolik = safe_int(request.form.get('diastolik', 0), 0)
+            exam.hemoglobin = safe_float(request.form.get('hemoglobin', 0), 0.0)
+            exam.berat_badan = safe_float(request.form.get('berat_badan', 0), 0.0)
+            exam.suhu_tubuh = safe_float(request.form.get('suhu_tubuh', 0), 0.0)
             exam.catatan_petugas = request.form.get('catatan_petugas')
             exam.petugas_id = current_user.id
             db.session.commit()
@@ -416,6 +551,7 @@ def verify_qr_token(token):
             flash(msg, 'danger')
         return redirect(url_for('verify_qr_token', token=token))
 
+    exam = Examination.query.filter_by(donor_form_id=form.id).first()
     return render_template('admin_scan.html', form=form, exam=exam, token=token)
 
 # --- ROUTES: EXPORT DATA ---
@@ -447,7 +583,7 @@ def export_data(fmt):
         for f in data_list:
             ex = f.examination
             ws.append([
-                f.user.nama_lengkap, f.user.username, f.event.nama_event, f.golongan_darah,
+                f.user.nama_lengkap, f.user.username, f.event.nama_event, f.blood_type,
                 f.current_status, f.nomor_hp, ex.sistolik if ex else '', ex.diastolik if ex else '', ex.hemoglobin if ex else ''
             ])
 
@@ -459,7 +595,7 @@ def export_data(fmt):
     elif fmt == 'csv':
         csv_data = "Nama Lengkap,Username,Event,Gol Darah,Status Terakhir,No HP\n"
         for f in data_list:
-            csv_data += f'"{f.user.nama_lengkap}","{f.user.username}","{f.event.nama_event}","{f.golongan_darah}","{f.current_status}","{f.nomor_hp}"\n'
+            csv_data += f'"{f.user.nama_lengkap}","{f.user.username}","{f.event.nama_event}","{f.blood_type}","{f.current_status}","{f.nomor_hp}"\n'
 
         out = io.BytesIO(csv_data.encode('utf-8'))
         return send_file(out, mimetype="text/csv", as_attachment=True, download_name=f"Donor_Export_{datetime.now().strftime('%Y%m%d')}.csv")
@@ -468,4 +604,16 @@ if __name__ == '__main__':
     with app.app_context():
         db.create_all()
         seed_admin()
-    app.run(debug=True, port=5000)
+
+    debug_mode = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+    use_secure_cookie = os.environ.get('SESSION_COOKIE_SECURE', 'false').lower() == 'true'
+
+    app.config['SESSION_COOKIE_SECURE'] = use_secure_cookie and not debug_mode
+    app.config['REMEMBER_COOKIE_SECURE'] = use_secure_cookie and not debug_mode
+    app.config['SESSION_COOKIE_HTTPONLY'] = True
+    app.config['REMEMBER_COOKIE_HTTPONLY'] = True
+    app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+    app.config['REMEMBER_COOKIE_SAMESITE'] = 'Lax'
+
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=debug_mode)

@@ -18,7 +18,7 @@
                 <div class="p-4 border border-gray-100 bg-gray-50 rounded-lg flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                     <div>
                         <h4 class="font-bold text-gray-800 text-base">{{ e.nama_event }}</h4>
-                        <p class="text-xs text-gray-600">📍 {{ e.lokasi }} | 📅 {{ e.tanggal.strftime('%d %B %Y') }}</p>
+                        <p class="text-xs text-gray-600">{{ e.lokasi }} | {{ e.tanggal.strftime('%d %B %Y') }}</p>
                         <p class="text-sm text-gray-500 mt-1 italic">{{ e.deskripsi }}</p>
                     </div>
                     <a href="{{ url_for('form_donor', event_id=e.id) }}" class="bg-red-600 text-white font-semibold px-4 py-2 text-center rounded-lg text-sm hover:bg-red-700 transition">Daftar Event</a>
@@ -49,7 +49,7 @@
                 <tr class="hover:bg-gray-50">
                     <td class="px-4 py-3">{{ f.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
                     <td class="px-4 py-3 font-medium text-gray-900">{{ f.event.nama_event }}</td>
-                    <td class="px-4 py-3"><span class="bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded">{{ f.golongan_darah }}</span></td>
+                    <td class="px-4 py-3"><span class="bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded">{{ f.blood_type }}</span></td>
                     <td class="px-4 py-3">
                         <span class="px-2.5 py-1 rounded-full text-xs font-semibold 
                             {% if f.current_status == 'Menunggu Pemeriksaan' %} bg-yellow-100 text-yellow-800

@@ -7,125 +7,142 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Inter', sans-serif; background-color: #F5F7FA; }
     </style>
 </head>
-<body class="bg-[#FAFAFA] min-h-screen flex flex-col justify-between p-4 md:p-8 relative overflow-x-hidden">
+<body class="min-h-screen overflow-x-hidden">
 
-    <div class="hidden lg:block absolute bottom-0 left-0 w-[40vw] h-[25vh] bg-[#DE2121] rounded-tr-[80px] -z-10"></div>
+    <div class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#FFE8E8] to-transparent pointer-events-none"></div>
+    <div class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#FEEAEA] to-transparent pointer-events-none"></div>
 
-    <div class="w-full max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12 my-auto z-10 py-4">
+    <div class="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[1.4fr_0.9fr] items-center">
 
-        <div class="w-full lg:w-1/2 flex flex-col space-y-6 text-left px-2">
-            <div class="flex items-center space-x-3">
-                <div class="w-12 h-12 flex-shrink-0 flex items-center justify-center border-2 border-[#DE2121] rounded-full p-1 bg-white shadow-sm">
-                    <svg class="w-full h-full text-[#DE2121]" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M19 10.5h-5.5V5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v5.5H5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h5.5V19c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-5.5H19c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5z"/>
-                    </svg>
-                </div>
-                <div class="leading-tight">
-                    <span class="block font-extrabold text-gray-900 text-sm md:text-base tracking-tight">Palang Merah</span>
-                    <span class="block font-extrabold text-gray-900 text-sm md:text-base tracking-tight">Indonesia</span>
-                </div>
-            </div>
-
-            <div class="space-y-2">
-                <h1 class="text-2xl md:text-3xl lg:text-4xl font-black text-gray-900 tracking-tight leading-tight">
-                    Selamat Datang di <br>
-                    <span class="text-[#DE2121]">PMI Donor Darah</span>
-                </h1>
-                <p class="text-xs md:text-sm text-gray-500 font-medium max-w-md leading-relaxed">
-                    Daftarkan dirimu menjadi pendonor darah dan bantu selamatkan lebih banyak nyawa di sekitar kita.
-                </p>
-            </div>
-
-            <div class="flex flex-col space-y-3 pt-2 w-full max-w-sm">
-                <div class="flex items-center space-x-3 p-3 bg-white rounded-xl border border-gray-100 shadow-sm">
-                    <div class="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center text-sm flex-shrink-0">💧</div>
-                    <div>
-                        <h4 class="text-xs font-bold text-gray-800 leading-none">Setetes Darah Anda</h4>
-                        <p class="text-[10px] text-gray-400 font-semibold mt-0.5">Menyelamatkan Nyawa Mereka</p>
-                    </div>
-                </div>
-                <div class="flex items-center space-x-3 p-3 bg-white rounded-xl border border-gray-100 shadow-sm">
-                    <div class="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center text-sm flex-shrink-0">🛡️</div>
-                    <div>
-                        <h4 class="text-xs font-bold text-gray-800 leading-none">Aman, Sehat, dan</h4>
-                        <p class="text-[10px] text-gray-400 font-semibold mt-0.5">Bermanfaat Bagi Tubuh</p>
-                    </div>
-                </div>
-                <div class="flex items-center space-x-3 p-3 bg-white rounded-xl border border-gray-100 shadow-sm">
-                    <div class="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center text-sm flex-shrink-0">👥</div>
-                    <div>
-                        <h4 class="text-xs font-bold text-gray-800 leading-none">Bersama PMI</h4>
-                        <p class="text-[10px] text-gray-400 font-semibold mt-0.5">Kita Menolong Sesama</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="w-full lg:w-[400px] bg-white p-6 md:p-8 rounded-2xl border border-gray-100 shadow-lg flex flex-col relative mt-4 lg:mt-0">
-
-            <div class="absolute top-6 right-6">
-                <a href="/admin/login" class="inline-flex items-center space-x-1 bg-gray-50 hover:bg-red-50 px-2.5 py-1.5 rounded-lg border border-gray-100 transition-all text-[11px] font-bold text-gray-500 hover:text-[#DE2121]">
-                    <span>Admin Portal</span>
-                    <span>🔑</span>
-                </a>
-            </div>
-
-            <div class="mb-5 pr-28">
-                <h2 class="text-xl font-bold text-gray-900 tracking-tight">Masuk</h2>
-                <p class="text-[11px] font-semibold text-gray-400 mt-0.5">Gunakan akun USN Anda</p>
-            </div>
-
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="mb-4 p-2.5 rounded-lg text-xs font-bold bg-red-50 text-[#DE2121] border border-red-100">
-                            {{ message }}
+            <section class="hidden lg:block">
+                <div class="flex items-center justify-between mb-10">
+                    <div class="inline-flex items-center gap-3 rounded-full border border-red-100 bg-white/90 px-4 py-2 shadow-sm">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#FEEAEA] text-[#DE2121] shadow-sm">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C10.8954 2 10 2.89543 10 4V10H4C2.89543 10 2 10.8954 2 12C2 13.1046 2.89543 14 4 14H10V20C10 21.1046 10.8954 22 12 22C13.1046 22 14 21.1046 14 20V14H20C21.1046 14 22 13.1046 22 12C22 10.8954 21.1046 10 20 10H14V4C14 2.89543 13.1046 2 12 2Z" fill="currentColor"/></svg>
                         </div>
-                    {% endfor %}
-                {% endif %}
-            {% endwith %}
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Palang Merah</p>
+                            <p class="text-sm font-semibold text-gray-900">Indonesia</p>
+                        </div>
+                    </div>
+                    <div class="text-sm text-gray-500">Butuh bantuan?</div>
+                </div>
 
-            <form method="POST" class="space-y-3.5">
-                <div>
-                    <label class="block text-[11px] font-bold text-gray-700 mb-1">Username Unik (USN) Anda</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 text-xs">👤</span>
-                        <input type="text" name="username" required placeholder="Contoh: MamatTaramat_DVL6"
-                            class="w-full pl-8 pr-3 py-2 bg-white border border-gray-200 text-xs rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#DE2121] focus:outline-none transition-all text-gray-800 font-medium">
+                <div class="rounded-[40px] border border-gray-200 bg-white/90 p-10 shadow-[0_35px_120px_-60px_rgba(222,49,49,0.35)]">
+                    <h1 class="text-4xl font-black tracking-tight text-gray-900 leading-tight">
+                        Selamat Datang di<br>
+                        <span class="text-[#DE2121]">PMI Donor Darah</span>
+                    </h1>
+                    <p class="mt-4 max-w-xl text-sm leading-7 text-gray-500">
+                        Daftarkan dirimu menjadi pendonor darah dan bantu selamatkan lebih banyak nyawa di sekitar kita.
+                    </p>
+
+                    <div class="mt-10 grid gap-4">
+                        <div class="flex items-start gap-4 rounded-3xl border border-gray-200 bg-[#FEF3F3] p-4">
+                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#DE2121] shadow-sm font-bold">D</div>
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Setetes Darah Anda</p>
+                                <p class="mt-1 text-xs text-gray-500">Menyelamatkan Nyawa Mereka</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4 rounded-3xl border border-gray-200 bg-white p-4">
+                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFE8E8] text-[#DE2121] shadow-sm font-bold">A</div>
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Aman, Sehat, dan Bermanfaat</p>
+                                <p class="mt-1 text-xs text-gray-500">Bagi Tubuh dan Sesama</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4 rounded-3xl border border-gray-200 bg-white p-4">
+                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFE8E8] text-[#DE2121] shadow-sm font-bold">P</div>
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Bersama PMI</p>
+                                <p class="mt-1 text-xs text-gray-500">Kita Menolong Sesama</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="block text-[11px] font-bold text-gray-700">Kata Sandi</label>
-                        <a href="#" class="text-[11px] font-bold text-[#DE2121] hover:underline">Lupa sandi?</a>
+                <div class="mt-10 flex items-center justify-center">
+                    <div class="relative w-full max-w-md overflow-hidden rounded-[32px] border border-gray-200 bg-gradient-to-b from-[#FFF1F1] to-white p-10 text-center shadow-sm">
+                        <div class="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/80 blur-2xl"></div>
+                        <div class="absolute right-[-40px] top-12 h-24 w-24 rounded-full bg-[#FEEAEA]"></div>
+                        <div class="relative">
+                            <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#FDEAEA] text-4xl text-[#DE2121] shadow-inner">
+                                <span class="text-4xl font-black">+</span>
+                            </div>
+                            <p class="mt-6 text-sm font-semibold text-gray-900">Setetes darah, sejuta harapan.</p>
+                        </div>
                     </div>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 text-xs">🔒</span>
-                        <input type="password" id="password" name="password" required placeholder="Masukkan kata sandi"
-                            class="w-full pl-8 pr-9 py-2 bg-white border border-gray-200 text-xs rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#DE2121] focus:outline-none transition-all text-gray-800 font-medium">
-                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600">
-                            👁️
-                        </button>
+                </div>
+            </section>
+
+            <section class="mx-auto w-full max-w-lg">
+                <div class="relative overflow-hidden rounded-[40px] border border-gray-200 bg-white/95 p-6 shadow-xl shadow-red-100/40 sm:p-8">
+                    <div class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#FEEAEA] to-transparent"></div>
+                    <div class="relative flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 rounded-3xl bg-[#FFF2F2] px-4 py-3 shadow-sm">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-3xl bg-white text-[#DE2121] shadow">
+                                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 22C4 17.5817 7.58172 14 12 14C16.4183 14 20 17.5817 20 22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-gray-900">Masuk</p>
+                                <p class="text-xs text-gray-500">Gunakan akun USN Anda untuk masuk.</p>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('login_admin') }}" class="inline-flex items-center rounded-full border border-gray-200 bg-white px-4 py-2 text-[11px] font-semibold text-gray-700 shadow-sm transition hover:border-red-200 hover:text-[#DE2121]">
+                            Admin Portal
+                        </a>
+                    </div>
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="mt-6 rounded-3xl border border-red-100 bg-red-50 px-4 py-3 text-xs font-semibold text-[#B83232]">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" class="mt-8 space-y-5">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+                        <div>
+                            <label class="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500">Username Unik (USN) Anda</label>
+                            <div class="rounded-3xl border border-gray-200 bg-white px-4 py-3 shadow-sm focus-within:border-[#DE2121] focus-within:ring-2 focus-within:ring-[#FEEAEA]">
+                                <input type="text" name="username" required placeholder="Contoh: MamatTaramat_DVL123" class="w-full border-0 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500">Kata Sandi</label>
+                                <a href="#" class="text-xs font-semibold text-[#DE2121] hover:underline">Lupa sandi?</a>
+                            </div>
+                            <div class="relative rounded-3xl border border-gray-200 bg-white px-4 py-3 shadow-sm focus-within:border-[#DE2121] focus-within:ring-2 focus-within:ring-[#FEEAEA]">
+                                <input type="password" id="password" name="password" required placeholder="Masukkan kata sandi" class="w-full border-0 bg-transparent pr-10 text-sm text-gray-900 outline-none placeholder:text-gray-400" />
+                                <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 flex items-center pr-3 text-sm font-semibold text-gray-500 hover:text-gray-700">Tampil</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full rounded-3xl bg-[#DE2121] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-[#DE2121]/20 transition hover:bg-[#C71B1B]">Masuk Sekarang</button>
+                    </form>
+
+                    <div class="mt-6 border-t border-gray-200 pt-5 text-center text-sm text-gray-500">
+                        Belum punya akun? <a href="{{ url_for('register_peserta') }}" class="font-semibold text-[#DE2121] hover:underline">Daftar sekarang</a>
                     </div>
                 </div>
 
-                <button type="submit" class="w-full bg-[#DE2121] hover:bg-[#C01A1A] text-white font-bold py-2.5 rounded-xl text-xs transition-all shadow-sm mt-2">
-                    Masuk Sekarang
-                </button>
-            </form>
-
-            <div class="text-center mt-5 text-[11px] font-semibold text-gray-400 border-t border-gray-50 pt-4">
-                Belum punya akun? <a href="{{ url_for('register_peserta') }}" class="text-[#DE2121] font-bold hover:underline">Daftar sekarang</a>
-            </div>
+                <div class="mt-6 rounded-[32px] border border-gray-200 bg-white p-5 text-center shadow-sm sm:mt-8">
+                    <p class="text-xs uppercase tracking-[0.22em] text-gray-400">Privasi & Keamanan</p>
+                    <p class="mt-2 text-sm font-semibold text-gray-700">Data Anda dilindungi enkripsi aman PMI</p>
+                </div>
+            </section>
         </div>
-    </div>
-
-    <div class="w-full text-center py-4 text-[10px] font-bold text-gray-400/80 whitespace-nowrap mt-6">
-        <span>🛡️ Data Anda dilindungi enkripsi aman PMI</span>
     </div>
 
     <script>
